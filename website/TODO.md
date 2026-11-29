@@ -35,14 +35,14 @@ Built on the `dark-theme` branch (not merged: `main` auto-deploys). Preview scre
 
 ## About page (`about-page` branch)
 
-`about.html`: built from the brief, with these gaps marked in the page:
+`about.html` is rebuilt from the Figma exports and `../about-page-prompt.md`. Assets come from `../assets/2. About-Us-Page-Assets/` via `node tools/build-about-assets.mjs` (icon pieces stitched, map merged, SVGs lighter, director photo to WebP/JPG). Still to confirm or supply:
 
-- [ ] **Director's portrait.** A high-res photo of Vinay Kumar Choudhary replaces the placeholder silhouette in "From the Director" (it keeps the gold rim light and scanline reveal).
-- [ ] **Division images** for Hind Pure and NorthEast Innovation (placeholders now). SSG Lighting uses an existing dusk street-light image.
-- [ ] **Timeline years.** Only 2021 (founded) is confirmed. Years needed for: ISO 9001:2015 certification, the Hind Pure launch, the NorthEast Innovation launch, and the 100 FT National Flag mast in Arunachal Pradesh (shown as `20XX`).
-- [ ] **Certification descriptions** for the back of each badge (ISO 9001:2015, RoHS, MSME REGD., PRODUCT COMPLIANCE, QUALITY ASSURANCE), from the brochure. The backs are empty until then (`[data-cert-desc]` in `about.html`).
-- [ ] **Gallery originals.** "In the Field" uses the flag mast project photo and the solar-field image; the other six tiles are placeholders. Please send site photos (with a one-line caption each), and confirm the flag mast caption (`100 FT FLAG MAST — ARUNACHAL PRADESH`).
-- [ ] **Real stats** if the client wants them on the page: projects completed, lights installed, districts served. "By the Numbers" currently shows only 2021, 6+ product lines, 3 divisions and 100% inspected.
+- [ ] **Stats:** "Projects Completed" and "Lights Installed" show `XXXX`. Set the real figures in `ABOUT_STATS` at the top of `js/about.js` (they count up once numeric).
+- [ ] **Director's LinkedIn URL** (the link under the name is `#`).
+- [ ] **BIS / IS Standards and GeM Seller:** the client to confirm both certifications (marked in `about.html`).
+- [ ] **Director's title:** the Figma says "Director"; the brief says "Managing Director" (used).
+- [ ] **Guwahati dot** on the map is placed by eye (just north of Meghalaya); nudge `.ab-map__dot` in `css/about.css` if needed.
+- [ ] Remove `noindex` and add the page to `sitemap.xml` when it goes live.
 
 ## Store intro (`store-intro` branch)
 
