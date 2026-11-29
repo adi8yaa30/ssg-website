@@ -110,9 +110,9 @@
    four sides. Sizes are in card widths (cqi) so every card matches at any size. */
 .ab-stat { position: relative; container-type: inline-size; aspect-ratio: 308 / 278; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto; padding: 9.1% 18.8% 9.1% 9.1%; }
 .ab-stat__shape { position: absolute; inset: 0; width: 100%; height: 100%; fill: rgba(242, 238, 230, .02); stroke: var(--text); stroke-width: 1.5px; }
-.ab-stat__value { grid-column: 2; grid-row: 1; font-family: var(--f-display); font-size: 13cqi; line-height: .9; letter-spacing: 0; text-align: right; position: relative; }
-.ab-stat__icon { grid-column: 1 / -1; grid-row: 2; align-self: center; justify-self: start; width: auto; height: 26cqi; position: relative; }
-.ab-stat__label { grid-column: 1 / -1; grid-row: 3; font-family: var(--f-display); font-size: 7.2cqi; line-height: 1.1; letter-spacing: 0; position: relative; }
+.ab-stat__value { grid-column: 2; grid-row: 1; font-family: var(--f-display); font-size: 16cqi; line-height: .9; letter-spacing: 0; text-align: right; position: relative; }
+.ab-stat__icon { grid-column: 1 / -1; grid-row: 2; align-self: center; justify-self: start; width: auto; height: 40cqi; margin-top: 2cqi; position: relative; }
+.ab-stat__label { grid-column: 1 / -1; grid-row: 3; font-family: var(--f-display); font-size: 8cqi; line-height: 1.05; letter-spacing: 0; position: relative; }
 
 /* ---------- 05 · Mission & Vision --------------------------------------- */
 .ab-mv { padding: 120px var(--gut); isolation: isolate; }
@@ -354,7 +354,7 @@
   .ab-map { padding: calc(85 * var(--u)) 0 calc(70 * var(--u)); }
   .ab-map__stage { width: calc(544 * var(--u)); margin-top: calc(73 * var(--u)); margin-left: calc(592 * var(--u)); }
   .ab-map__caption { max-width: calc(860 * var(--u)); margin-top: calc(42 * var(--u)); font-size: max(13px, calc(18 * var(--u))); line-height: 1.4; }
-  .ab-stats { grid-template-columns: repeat(3, calc(308 * var(--u))); gap: calc(142 * var(--u)); margin-top: calc(95 * var(--u)); }
+  .ab-stats { grid-template-columns: repeat(3, calc(308 * var(--u))); gap: calc(64 * var(--u)); margin-top: calc(95 * var(--u)); }
 
   /* mission & vision: two 504px glass cards on a soft gold glow */
   .ab-mv { height: calc(1120 * var(--u)); padding: 0; display: grid; align-items: center; }
