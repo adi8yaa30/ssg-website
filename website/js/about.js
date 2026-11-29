@@ -46,12 +46,14 @@ function inlineSvgs() {
 function drawIn(svg, { duration = 1.8, stagger = 0.012 } = {}) {
   const tl = gsap.timeline({ paused: true });
   if (!svg || svg.nodeName.toLowerCase() !== 'svg') return tl;
-  const strokes = $$('[stroke]:not([stroke="none"])', svg);
-  const fills = $$('[fill]:not([fill="none"]):not(svg)', svg).filter((el) => !strokes.includes(el));
+  const strokes = $$('[stroke]:not([stroke="none"]):not(.ab-gold)', svg);
+  const fills = $$('[fill]:not([fill="none"]):not(svg):not(.ab-gold)', svg).filter((el) => !strokes.includes(el));
   gsap.set(strokes, { drawSVG: '0%' });
-  gsap.set(fills, { opacity: 0 });
-  tl.to(strokes, { drawSVG: '100%', duration, stagger, ease: 'power2.inOut' }, 0)
-    .to(fills, { opacity: 1, duration: 0.8 }, duration * 0.4);
+  tl.to(strokes, { drawSVG: '100%', duration, stagger, ease: 'power2.inOut' }, 0);
+  if (fills.length) {
+    gsap.set(fills, { opacity: 0 });
+    tl.to(fills, { opacity: 1, duration: 0.8 }, duration * 0.4);
+  }
   return tl;
 }
 // The scanline icons are made of horizontal stripes: they "draw" by each stripe sweeping in
@@ -90,7 +92,9 @@ function buildHero() {
   const title = SplitText.create('.ab-hero__title', { type: 'lines', mask: 'lines' });
   gsap.set(title.lines, { yPercent: 110 });
   gsap.set('.ab-hero__sub', { autoAlpha: 0, y: 24 });
-  gsap.set('.ab-hero__big span', { yPercent: 105 });
+  // "About SSG" rises letter by letter from below its mask (the <p> clips it)
+  const letters = SplitText.create('.ab-hero__big span', { type: 'chars', charsClass: 'ab-hero__char' }).chars;
+  gsap.set(letters, { yPercent: 115, rotation: 8, transformOrigin: '0% 100%' });
 
   tl.to('.ab-corner', { x: 0, y: 0, autoAlpha: 1, duration: 1.4, stagger: 0.06 }, 0)
     .to(verticals, { drawSVG: '100%', duration: 1.2, stagger: 0.08, ease: 'power2.inOut' }, 0.2)
@@ -98,7 +102,7 @@ function buildHero() {
     .to(diamonds, { scale: 1, duration: 0.5, stagger: { each: 0.03, from: 'random' }, ease: 'back.out(2.4)' }, 1.5)
     .to(title.lines, { yPercent: 0, duration: 1.4, stagger: 0.12 }, 0.35)
     .to('.ab-hero__sub', { autoAlpha: 1, y: 0, duration: 1.4 }, 0.9)
-    .to('.ab-hero__big span', { yPercent: 0, duration: 1.6 }, 0.7);
+    .to(letters, { yPercent: 0, rotation: 0, duration: 1.3, stagger: 0.075, ease: 'expo.out' }, 0.75);
 
   if (desktopMotion) {
     gsap.to('.ab-hero__big span', {
@@ -110,8 +114,124 @@ function buildHero() {
 }
 
 // ---------------------------------------------------------------------------
+// Ambient helpers for the line icons.
+// Each stitched icon part is a <g data-part="vNNN">; a part's path can hold many subpaths, so
+// `split` breaks one into separate paths that can animate on their own.
+const part = (svg, n) => svg && $(`[data-part="v${n}"]`, svg);
+const partPath = (svg, n) => part(svg, n)?.querySelector('path');
+function split(path) {
+  if (!path) return [];
+  const pieces = path.getAttribute('d').split(/(?=M)/).map((d) => d.trim()).filter(Boolean);
+  if (pieces.length < 2) return [path];
+  const out = pieces.map((d) => { const c = path.cloneNode(); c.setAttribute('d', d); return c; });
+  path.replaceWith(...out);
+  return out;
+}
+// A gold copy of a line, laid over it, for light that travels along the line
+const golds = new WeakMap();
+function gold(path) {
+  if (!golds.has(path)) {
+    const g = path.cloneNode();
+    g.setAttribute('class', 'ab-gold');
+    g.removeAttribute('stroke-dasharray');
+    path.after(g);
+    gsap.set(g, { drawSVG: '0% 0%' });
+    golds.set(path, g);
+  }
+  return golds.get(path);
+}
+// A short gold segment runs the length of the line (reverse: from its end back to its start)
+function trace(path, { duration = 1.6, length = 0.22, reverse = false, ease = 'power1.inOut' } = {}) {
+  const g = gold(path);
+  const o = { t: 0 };
+  return gsap.to(o, {
+    t: 1 + length, duration, ease,
+    onUpdate: () => {
+      let a = Math.max(0, o.t - length);
+      let b = Math.min(1, o.t);
+      if (reverse) [a, b] = [1 - b, 1 - a];
+      gsap.set(g, { drawSVG: `${a * 100}% ${b * 100}%` });
+    },
+  });
+}
+const GLOW_ON = 'drop-shadow(0 0 5px rgba(233,169,74,.85))';
+const GLOW_OFF = 'drop-shadow(0 0 0px rgba(233,169,74,0))';
+// light a part gold for a moment, then let it settle back
+const flash = (els, hold = 0.5) => gsap.timeline()
+  .to(els, { color: GOLD, filter: GLOW_ON, duration: 0.35, ease: 'power2.out' })
+  .to(els, { color: TEXT, filter: GLOW_OFF, duration: 0.9, ease: 'power1.inOut' }, `+=${hold}`);
+
+// Each icon keeps moving once it has drawn in (only while the section is on screen)
+const ambient = {
+  // Founded in: gold light runs along the contour lines, the pin bobs, the ring under it pulses
+  location(svg) {
+    const contours = split(partPath(svg, 199));
+    const tl = gsap.timeline({ repeat: -1 });
+    const picks = gsap.utils.shuffle(contours.slice()).slice(0, 14);
+    picks.forEach((p, i) => tl.add(trace(p, { duration: 2.4, length: 0.28, reverse: i % 2 === 1, ease: 'none' }), i * 0.7));
+    const pin = [part(svg, 201), part(svg, 202)].filter(Boolean);
+    const bob = gsap.to(pin, { y: '-=7', duration: 1.4, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+    const ring = part(svg, 200);
+    const pulse = ring && gsap.timeline({ repeat: -1, repeatDelay: 0.2 })
+      .set(ring, { color: GOLD, filter: GLOW_ON, transformOrigin: '50% 50%' })
+      .fromTo(ring, { scale: 0.85, opacity: 1 }, { scale: 1.25, opacity: 0.25, duration: 1.4, ease: 'sine.out' })
+      .to(ring, { scale: 1, opacity: 1, color: TEXT, filter: GLOW_OFF, duration: 0.6 });
+    return [tl, bob, pulse];
+  },
+  // Divisions: a pulse climbs the stem, splits along the branches, and each division lights in turn
+  divisions(svg) {
+    const stem = partPath(svg, 232);
+    const branches = split(partPath(svg, 231));
+    const base = part(svg, 227);
+    const circles = [
+      [part(svg, 233), part(svg, 239)],
+      [part(svg, 234), part(svg, 237), part(svg, 238), part(svg, 230)],
+      [part(svg, 235), part(svg, 228), part(svg, 229), part(svg, 240)],
+    ].map((c) => c.filter(Boolean));
+    const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.6 });
+    if (base) tl.add(flash(base, 0.1), 0);
+    if (stem) tl.add(trace(stem, { duration: 1.2, length: 0.3, reverse: true }), 0.2);
+    branches.forEach((b) => tl.add(trace(b, { duration: 0.9, length: 0.4, reverse: true }), 0.9));
+    tl.add(flash(circles[0]), 1.5).add(flash(circles[1]), 1.15).add(flash(circles[2]), 1.65);
+    return [tl];
+  },
+  // Product lines: the lights switch on one after another, smallest to the 30 m mast
+  product(svg) {
+    const lamps = [253, 251, 252, 255, 250, 256].map((n) => part(svg, n)).filter(Boolean);
+    const tl = gsap.timeline({ repeat: -1, repeatDelay: 0.8 });
+    lamps.forEach((l, i) => tl.add(flash(l, 0.9), i * 0.32));
+    const rise = split(partPath(svg, 249)).filter((p) => p.getTotalLength() > 60);
+    rise.slice(0, 3).forEach((p, i) => tl.add(trace(p, { duration: 2, length: 0.25 }), 0.2 + i * 0.4));
+    return [tl];
+  },
+  // Quality checked: a light sweeps round the dial, tick by tick, and the check mark traces gold
+  quality(svg) {
+    const pieces = split(partPath(svg, 264));
+    const ticks = pieces.filter((p) => p.getTotalLength() < 20);
+    if (ticks.length) {
+      const box = ticks.reduce((b, t) => { const r = t.getBBox(); return { x0: Math.min(b.x0, r.x), y0: Math.min(b.y0, r.y), x1: Math.max(b.x1, r.x + r.width), y1: Math.max(b.y1, r.y + r.height) }; }, { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity });
+      const cx = (box.x0 + box.x1) / 2;
+      const cy = (box.y0 + box.y1) / 2;
+      ticks.sort((a, b) => {
+        const ang = (p) => { const r = p.getBBox(); const v = Math.atan2(r.x + r.width / 2 - cx, -(r.y + r.height / 2 - cy)); return v < 0 ? v + Math.PI * 2 : v; };
+        return ang(a) - ang(b);
+      });
+    }
+    const tl = gsap.timeline({ repeat: -1 });
+    const step = 3.2 / Math.max(ticks.length, 1);
+    ticks.forEach((t, i) => tl.to(t, { color: GOLD, duration: 0.15 }, i * step).to(t, { color: TEXT, duration: 0.9 }, i * step + 0.15));
+    const check = split(partPath(svg, 262));
+    check.forEach((c, i) => tl.add(trace(c, { duration: 1.3, length: 0.35 }), 0.4 + i * 0.25));
+    const bold = part(svg, 266);
+    if (bold) tl.add(flash(bold, 0.3), 1.6);
+    return [tl];
+  },
+};
+
+// ---------------------------------------------------------------------------
 // 02 · Numbers: the crosshair draws outward from the centre diamond, the icons draw in one
-// after another and the figures count up (2021 from 2000)
+// after another and the figures count up (2021 from 2000). Afterwards the icons keep moving
+// with gold light, and a gold spark runs out from the centre along the crosshair now and then.
 function buildNumbers() {
   const sec = $('.ab-num');
   const quads = $$('.ab-num__q', sec);
@@ -122,14 +242,38 @@ function buildNumbers() {
     gsap.set('.ab-num__diamond', { rotation: 45, scale: 0 });
     gsap.set(v, { scaleY: 0 });
     gsap.set(h, { scaleX: 0 });
-    const tl = gsap.timeline({ paused: true })
+    // sparks: one per half-line, each running from the centre outwards
+    const sparks = [...v, ...h].map((half, i) => {
+      const b = document.createElement('b');
+      b.className = `ab-num__spark ab-num__spark--${['up', 'down', 'left', 'right'][i]}`;
+      half.appendChild(b);
+      return b;
+    });
+    // from the centre end of each half-line to its far end (sparks are 28% / 26% long)
+    const out = { up: { top: ['72%', '0%'] }, down: { top: ['0%', '72%'] }, left: { left: ['74%', '0%'] }, right: { left: ['0%', '74%'] } };
+    const spark = gsap.timeline({ repeat: -1, repeatDelay: 2.6, paused: true })
+      .to('.ab-num__diamond', { backgroundColor: GOLD, boxShadow: '0 0 14px rgba(233,169,74,.8)', duration: 0.3 }, 0)
+      .to('.ab-num__diamond', { backgroundColor: TEXT, boxShadow: '0 0 0 rgba(233,169,74,0)', duration: 0.8 }, 0.6);
+    sparks.forEach((b) => {
+      const [prop, [from, to]] = Object.entries(out[b.className.split('--')[1]])[0];
+      spark.fromTo(b, { [prop]: from, opacity: 1 }, { [prop]: to, duration: 1.6, ease: 'power1.in' }, 0.15)
+        .to(b, { opacity: 0, duration: 0.6, ease: 'power1.in' }, 1.15);
+    });
+    const tl = gsap.timeline({ paused: true, onComplete: () => whileVisible(sec, spark) })
       .to('.ab-num__diamond', { scale: 1, duration: 0.6, ease: 'back.out(2)' }, 0)
       .to(v, { scaleY: 1, duration: 1.6 }, 0.25)
       .to(h, { scaleX: 1, duration: 1.6 }, 0.25);
     onEnter(sec, () => tl.play(), 'top 65%');
   }
+  const kinds = ['location', 'divisions', 'product', 'quality'];
   quads.forEach((q, i) => {
-    const icon = drawIn($('svg.ab-num__icon', q), { duration: 2 });
+    const svg = $('svg.ab-num__icon', q);
+    // the ambient loops are prepared up front (they split some paths), then start once drawn
+    let loops = [];
+    try { loops = svg ? ambient[kinds[i]](svg).filter(Boolean) : []; } catch (e) { console.warn('[SSG] icon motion:', e); }
+    loops.forEach((l) => l.pause(0));
+    const icon = drawIn(svg, { duration: 2 });
+    icon.eventCallback('onComplete', () => loops.forEach((l) => whileVisible(q, l)));
     const val = $('.ab-num__value', q);
     const count = countTo(val, +val.dataset.count, { from: +(val.dataset.from || 0), suffix: val.dataset.suffix || '' });
     gsap.set($$('.ab-num__desc, .ab-num__label', q), { autoAlpha: 0, y: 20 });
@@ -176,15 +320,17 @@ function buildDirector() {
 }
 
 // ---------------------------------------------------------------------------
-// 04 · Map: the states fade in from Assam outwards, each flashing gold before it settles;
-// a gold dot pulses at Guwahati; hovering a state lights it and names it. The stat cards
-// rise in, their icons sweep in and numeric values count up.
+// 04 · Map: the states start as faint outlines. A gold dot lands on Guwahati and Assam lights
+// up; then gold arcs fly out from Guwahati to each of the other seven states, nearest first,
+// and each state switches on (a gold flash, then warm white) as its arc lands. The arcs stay
+// as a faint network and a pulse runs along one of them now and then. Hovering a state lights
+// it and names it. The stat cards rise in, their icons sweep in and numeric values count up.
 function buildMap() {
   const stage = $('.ab-map__stage');
   const svg = $('svg.ab-map__svg', stage);
-  const order = ['assam', 'meghalaya', 'arunachal', 'nagaland', 'manipur', 'tripura', 'mizoram', 'sikkim'];
-  const states = svg ? order.map((s) => $(`#state-${s}`, svg)).filter(Boolean) : [];
+  const states = svg ? $$('[id^="state-"]', svg) : [];
   const dot = $('.ab-map__dot', stage);
+  const HOME = { x: 230, y: 187 }; // Guwahati, in map units (matches .ab-map__dot)
 
   // hover: gold fill + a small mono label that follows the pointer (desktop)
   if (finePointer && states.length) {
@@ -201,20 +347,70 @@ function buildMap() {
     });
   }
 
-  if (!reduced) {
+  if (!reduced && states.length) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const shapes = states.map((g) => $('path', g));
+    // each state's centre in map units (its bounding box plus its group's offset)
+    const centre = (g) => {
+      const b = $('path', g).getBBox();
+      const m = g.transform.baseVal.consolidate()?.matrix;
+      return { x: b.x + b.width / 2 + (m?.e || 0), y: b.y + b.height / 2 + (m?.f || 0) };
+    };
+    const assam = states.find((g) => g.id === 'state-assam');
+    const others = states.filter((g) => g !== assam)
+      .map((g) => ({ g, c: centre(g) }))
+      .map((o) => ({ ...o, d: Math.hypot(o.c.x - HOME.x, o.c.y - HOME.y) }))
+      .sort((a, b) => a.d - b.d);
+    // arcs: a curve from Guwahati that bows upward to each state's centre
+    const layer = document.createElementNS(NS, 'g');
+    layer.setAttribute('class', 'ab-map__arcs');
+    svg.appendChild(layer);
+    const arcs = others.map(({ c, d }) => {
+      const mx = (HOME.x + c.x) / 2;
+      const my = (HOME.y + c.y) / 2 - d * 0.35;
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', `M${HOME.x} ${HOME.y}Q${mx.toFixed(1)} ${my.toFixed(1)} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`);
+      p.setAttribute('class', 'ab-map__arc');
+      layer.appendChild(p);
+      const ping = document.createElementNS(NS, 'circle');
+      Object.entries({ cx: c.x, cy: c.y, r: 10, class: 'ab-map__ping' }).forEach(([k, v]) => ping.setAttribute(k, v));
+      layer.appendChild(ping);
+      return { p, ping };
+    });
+
+    // unlit: faint fill, a thin outline
+    gsap.set(shapes, { fillOpacity: 0.06, stroke: 'currentColor', strokeOpacity: 0.45, strokeWidth: 1, attr: { 'vector-effect': 'non-scaling-stroke' } });
+    gsap.set(arcs.map((a) => a.p), { drawSVG: '0%' });
+    gsap.set(arcs.map((a) => a.ping), { scale: 0, opacity: 0, transformOrigin: '50% 50%' });
+    gsap.set(dot, { scale: 0 });
+    const light = (g) => gsap.timeline()
+      .to(g, { color: GOLD, duration: 0.25 }, 0)
+      .to($('path', g), { fillOpacity: 1, strokeOpacity: 0, duration: 0.5, ease: 'power2.out' }, 0)
+      .to(g, { color: TEXT, duration: 1, ease: 'power1.inOut' }, 0.45);
+
+    const tl = gsap.timeline({ paused: true })
+      .to(dot, { scale: 1, duration: 0.6, ease: 'back.out(2.5)' }, 0)
+      .add(light(assam), 0.25);
+    others.forEach(({ g }, i) => {
+      const at = 0.6 + i * 0.32;
+      tl.to(arcs[i].p, { drawSVG: '100%', duration: 0.75, ease: 'power2.inOut' }, at)
+        .fromTo(arcs[i].ping, { scale: 0.2, opacity: 1 }, { scale: 2.4, opacity: 0, duration: 0.9, ease: 'power2.out', immediateRender: false }, at + 0.7)
+        .add(light(g), at + 0.62);
+    });
+    // the arcs settle to a faint network
+    tl.to(arcs.map((a) => a.p), { opacity: 0.22, duration: 1.2 }, '+=0.3');
+
+    // Guwahati keeps pulsing; now and then a gold pulse runs out along one arc
     const pulse = gsap.fromTo($('i', dot), { scale: 1, opacity: 0.9 }, { scale: 3.2, opacity: 0, duration: 1.8, ease: 'power1.out', repeat: -1, repeatDelay: 0.4, paused: true });
     whileVisible(stage, pulse);
-    if (states.length) {
-      gsap.set(states, { opacity: 0, color: GOLD });
-      gsap.set(dot, { scale: 0 });
-      const tl = gsap.timeline({ paused: true });
-      states.forEach((g, i) => {
-        tl.to(g, { opacity: 1, duration: 0.45, ease: 'power2.out' }, i * 0.2)
-          .to(g, { color: TEXT, duration: 0.9, ease: 'power1.inOut' }, i * 0.2 + 0.4);
-      });
-      tl.to(dot, { scale: 1, duration: 0.6, ease: 'back.out(2.5)' }, 0.5);
-      onEnter(stage, () => tl.play(), 'top 70%');
-    }
+    const runner = gsap.delayedCall(3, function run() {
+      const a = arcs[(Math.random() * arcs.length) | 0];
+      trace(a.p, { duration: 1.2, length: 0.3 });
+      gsap.fromTo(a.ping, { scale: 0.2, opacity: 0.8 }, { scale: 2, opacity: 0, duration: 0.9, delay: 1, ease: 'power2.out' });
+      runner.restart(true);
+    }).pause();
+    tl.eventCallback('onComplete', () => whileVisible(stage, runner));
+    onEnter(stage, () => tl.play(), 'top 70%');
   }
 
   // stat cards

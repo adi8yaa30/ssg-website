@@ -30,8 +30,9 @@
 .ab-draw, .ab-num__icon, .ab-stat__icon, .ab-value__icon, .ab-reel__icon { color: var(--text); }
 
 /* ---------- 01 · Hero ---------------------------------------------------- */
-.ab-hero { padding: 120px var(--gut) 40px; text-align: center; }
-.ab-hero__frame { position: relative; display: grid; place-items: center; min-height: 420px; padding: 56px 18px; }
+/* the hero fills the first screen, so "About SSG" always shows at its foot */
+.ab-hero { display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; padding: 100px var(--gut) 28px; text-align: center; }
+.ab-hero__frame { position: relative; flex: 1 0 auto; display: grid; place-items: center; min-height: 340px; padding: 48px 18px; }
 .ab-corner { position: absolute; width: 24px; height: 24px; color: var(--text); }
 .ab-corner--tl { top: 0; left: 0; }
 .ab-corner--tr { top: 0; right: 0; }
@@ -45,7 +46,7 @@
 .ab-hero__title { font-family: var(--f-display); font-weight: 400; font-size: 30px; line-height: 1.2; letter-spacing: 0; }
 .ab-hero__sub { max-width: 34em; font-size: 16px; line-height: 1.45; color: var(--text); }
 .ab-hero__big {
-  margin-top: 36px; overflow: hidden; white-space: nowrap;
+  flex: none; margin-top: 28px; overflow: hidden; white-space: nowrap;
   font-family: var(--f-display); font-weight: 400; letter-spacing: -.01em; line-height: 1;
   font-size: calc((100vw - 2 * var(--gut)) / 6.45); color: var(--text);
 }
@@ -61,6 +62,13 @@
 .ab-num__label { grid-area: label; margin-top: 22px; font-size: 16px; font-weight: 500; color: var(--text); }
 .ab-num__value { grid-area: value; margin-top: 10px; font-family: var(--f-display); font-size: 52px; line-height: 1; letter-spacing: 0; font-variant-numeric: tabular-nums; }
 .ab-num__icon { grid-area: icon; align-self: center; width: 100%; height: auto; max-height: 160px; }
+
+/* gold light on the line icons and the map arcs (about.js lays these over the lines) */
+.ab-gold { fill: none !important; stroke: var(--gold); stroke-width: 1.3px; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(233, 169, 74, .9)); pointer-events: none; }
+/* a gold spark that runs out from the centre diamond along the crosshair */
+.ab-num__spark { position: absolute; opacity: 0; pointer-events: none; filter: drop-shadow(0 0 4px var(--gold)); }
+.ab-num__spark--up, .ab-num__spark--down { left: -1px; width: 3px; height: 28%; background: linear-gradient(180deg, transparent, var(--sun) 50%, transparent); }
+.ab-num__spark--left, .ab-num__spark--right { top: -1px; height: 3px; width: 26%; background: linear-gradient(90deg, transparent, var(--sun) 50%, transparent); }
 
 /* ---------- 03 · Director ------------------------------------------------ */
 .ab-dir { display: grid; gap: 28px; padding: 72px var(--gut); }
@@ -83,6 +91,9 @@
 .ab-map__svg { display: block; width: 100%; height: auto; color: var(--text); }
 .ab-map__svg [id^="state-"] { transition: color .35s var(--ease); }
 .ab-map__svg [id^="state-"].is-hover { color: var(--gold) !important; }
+.ab-map__arc { fill: none; stroke: var(--gold); stroke-width: 1.4px; stroke-linecap: round; vector-effect: non-scaling-stroke; filter: drop-shadow(0 0 3px rgba(233, 169, 74, .7)); pointer-events: none; }
+.ab-map__ping { fill: none; stroke: var(--gold); stroke-width: 1.2px; vector-effect: non-scaling-stroke; pointer-events: none; }
+.ab-map__arcs .ab-gold { stroke-width: 2px; vector-effect: non-scaling-stroke; }
 /* Guwahati (in map units: 230, 187 of 544 × 421) */
 .ab-map__dot { position: absolute; left: 42.3%; top: 44.4%; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--gold); box-shadow: 0 0 0 2px var(--night), var(--gold-glow); pointer-events: none; }
 .ab-map__dot i { position: absolute; inset: -2px; border-radius: 50%; border: 1.5px solid var(--gold); opacity: 0; }
@@ -94,11 +105,14 @@
 .ab-map__tip.is-on { opacity: 1; }
 .ab-map__caption { max-width: 40em; margin: 28px auto 0; font-size: 14px; line-height: 1.45; font-style: italic; color: var(--text); }
 .ab-stats { display: grid; gap: 22px; justify-content: center; grid-template-columns: minmax(0, 250px); margin-top: 48px; text-align: left; }
-.ab-stat { position: relative; aspect-ratio: 308 / 278; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto; padding: 9% 11% 11% 7%; }
+/* The card body is 278 of the shape's 308 units wide (the notch tab sticks out at the lower
+   right), so the content keeps one inset (28 units = 9.1%) from the body's edges on all
+   four sides. Sizes are in card widths (cqi) so every card matches at any size. */
+.ab-stat { position: relative; container-type: inline-size; aspect-ratio: 308 / 278; display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto; padding: 9.1% 18.8% 9.1% 9.1%; }
 .ab-stat__shape { position: absolute; inset: 0; width: 100%; height: 100%; fill: rgba(242, 238, 230, .02); stroke: var(--text); stroke-width: 1.5px; }
-.ab-stat__value { grid-column: 2; grid-row: 1; font-family: var(--f-display); font-size: 30px; line-height: 1; letter-spacing: 0; text-align: right; position: relative; }
-.ab-stat__icon { grid-column: 1; grid-row: 2; align-self: center; width: 31%; height: auto; position: relative; }
-.ab-stat__label { grid-column: 1 / -1; grid-row: 3; font-family: var(--f-display); font-size: 17px; line-height: 1.05; letter-spacing: 0; position: relative; }
+.ab-stat__value { grid-column: 2; grid-row: 1; font-family: var(--f-display); font-size: 13cqi; line-height: .9; letter-spacing: 0; text-align: right; position: relative; }
+.ab-stat__icon { grid-column: 1 / -1; grid-row: 2; align-self: center; justify-self: start; width: auto; height: 26cqi; position: relative; }
+.ab-stat__label { grid-column: 1 / -1; grid-row: 3; font-family: var(--f-display); font-size: 7.2cqi; line-height: 1.1; letter-spacing: 0; position: relative; }
 
 /* ---------- 05 · Mission & Vision --------------------------------------- */
 .ab-mv { padding: 120px var(--gut); isolation: isolate; }
@@ -217,10 +231,18 @@
   .ab { --gut: 40px; }
   .ab-h2 { font-size: 34px; }
 
-  .ab-hero { padding-top: 140px; }
-  .ab-hero__frame { min-height: 480px; }
-  .ab-hero__title { font-size: 44px; }
-  .ab-hero__sub { font-size: 19px; }
+  /* one screen tall: the frame takes what the nav and "About SSG" leave, so on a short
+     window everything scales down together instead of pushing "About SSG" off screen */
+  .ab-hero { height: 100vh; height: 100svh; min-height: 480px; max-height: calc(1185 * var(--u)); padding: max(92px, min(calc(151 * var(--u)), 15vh)) 0 min(calc(36 * var(--u)), 3vh); }
+  .ab-hero__frame { flex: 1 1 auto; margin: 0 calc(98 * var(--u)); min-height: 0; height: auto; padding: 0; }
+  .ab-corner { width: max(20px, calc(38 * var(--u))); height: max(20px, calc(38 * var(--u))); }
+  .ab-corner--tl, .ab-corner--bl { left: calc(-8 * var(--u)); }
+  .ab-corner--tr, .ab-corner--br { right: calc(-8 * var(--u)); }
+  .ab-hero__grid { top: 50%; width: auto; height: min(calc(581 * var(--u)), 100%); max-width: calc(777 * var(--u)); transform: translate(-50%, -50%); }
+  .ab-hero__copy { gap: min(calc(64 * var(--u)), 5vh); }
+  .ab-hero__title { font-size: max(30px, min(calc(64 * var(--u)), 7.4vh)); line-height: 1.2; }
+  .ab-hero__sub { max-width: calc(1050 * var(--u)); font-size: max(15px, min(calc(25 * var(--u)), 3vh)); line-height: 1.38; }
+  .ab-hero__big { margin: min(calc(96 * var(--u)), 4vh) 0 0; font-size: min(calc(256 * var(--u)), 25vh); line-height: 1.05; }
 
   .ab-num__q { grid-template-columns: 1fr 44%; padding: 44px 0; }
   .ab-num__value { font-size: 72px; }
@@ -232,8 +254,6 @@
   .ab-dir__mark { width: 44px; }
 
   .ab-stats { grid-template-columns: repeat(3, minmax(0, 230px)); }
-  .ab-stat__value { font-size: 28px; }
-  .ab-stat__label { font-size: 15px; }
 
   .ab-mv__cards { grid-template-columns: repeat(2, minmax(0, 340px)); gap: 40px; }
   .ab-mv__glow { width: 110%; }
@@ -279,16 +299,6 @@
   .ab-h2 { font-size: max(28px, calc(40 * var(--u))); line-height: 1.3; }
 
   /* hero: the frame sits 68px under the nav, corners 90px in from the edges */
-  .ab-hero { padding: calc(151 * var(--u)) 0 0; }
-  .ab-hero__frame { margin: 0 calc(98 * var(--u)); min-height: 0; height: calc(592 * var(--u)); padding: 0; }
-  .ab-corner { width: calc(38 * var(--u)); height: calc(38 * var(--u)); }
-  .ab-corner--tl, .ab-corner--bl { left: calc(-8 * var(--u)); }
-  .ab-corner--tr, .ab-corner--br { right: calc(-8 * var(--u)); }
-  .ab-hero__grid { top: calc(2 * var(--u)); width: calc(777 * var(--u)); transform: translateX(-50%); }
-  .ab-hero__copy { position: absolute; left: 0; right: 0; top: calc(157 * var(--u)); gap: calc(64 * var(--u)); }
-  .ab-hero__title { font-size: max(36px, calc(64 * var(--u))); line-height: 1.2; }
-  .ab-hero__sub { max-width: calc(1050 * var(--u)); font-size: max(16px, calc(25 * var(--u))); line-height: 1.38; }
-  .ab-hero__big { margin: calc(96 * var(--u)) 0 0; font-size: calc(256 * var(--u)); line-height: 1.05; }
 
   /* numbers: 2 × 2 around a crosshair (vertical at x 864, horizontal at y 400 of 824) */
   .ab-num { height: calc(824 * var(--u)); padding: 0; margin-top: calc(24 * var(--u)); }
@@ -345,11 +355,9 @@
   .ab-map__stage { width: calc(544 * var(--u)); margin-top: calc(73 * var(--u)); margin-left: calc(592 * var(--u)); }
   .ab-map__caption { max-width: calc(860 * var(--u)); margin-top: calc(42 * var(--u)); font-size: max(13px, calc(18 * var(--u))); line-height: 1.4; }
   .ab-stats { grid-template-columns: repeat(3, calc(308 * var(--u))); gap: calc(142 * var(--u)); margin-top: calc(95 * var(--u)); }
-  .ab-stat__value { font-size: max(26px, calc(40 * var(--u))); }
-  .ab-stat__label { font-size: max(14px, calc(20 * var(--u))); }
 
   /* mission & vision: two 504px glass cards on a soft gold glow */
-  .ab-mv { height: calc(1390 * var(--u)); padding: 0; display: grid; align-items: center; }
+  .ab-mv { height: calc(1120 * var(--u)); padding: 0; display: grid; align-items: center; }
   .ab-mv__glow { width: calc(1640 * var(--u)); aspect-ratio: 1640 / 1240; left: calc(912 * var(--u)); top: calc(640 * var(--u)); filter: blur(calc(40 * var(--u))); }
   .ab-mv__cards { grid-template-columns: repeat(2, calc(504 * var(--u))); gap: calc(125 * var(--u)); margin-left: calc(-6 * var(--u)); }
   .ab-mv__card { aspect-ratio: 1; gap: 0; padding: calc(48 * var(--u)) calc(72 * var(--u)) 0; border-width: max(2px, calc(3 * var(--u))); border-radius: calc(16 * var(--u)); }

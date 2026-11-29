@@ -67,7 +67,8 @@ function stitch(group, dir, { ids = false } = {}) {
   const H = Math.ceil(Math.max(...parts.map((p) => p.y + p.h))) - minY;
   const body = parts.map((p, i) => {
     let s = inner(p.svg).replace(/id="([^"]+)"/g, `id="${group}${i}-$1"`).replace(/url\(#([^)]+)\)/g, `url(#${group}${i}-$1)`);
-    const id = ids ? ` id="state-${p.name.toLowerCase()}" data-state="${p.name === 'Arunachal' ? 'Arunachal Pradesh' : p.name}"` : '';
+    // each part keeps its source name (data-part="v199") so about.js can animate it on its own
+    const id = ids ? ` id="state-${p.name.toLowerCase()}" data-state="${p.name === 'Arunachal' ? 'Arunachal Pradesh' : p.name}"` : ` data-part="v${p.name.replace(/\D/g, '')}"`;
     return `<g${id} transform="translate(${+(p.x - minX).toFixed(2)} ${+(p.y - minY).toFixed(2)})">${s}</g>`;
   }).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" fill="none">${body}</svg>`;
