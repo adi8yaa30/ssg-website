@@ -42,6 +42,11 @@
   position: absolute; left: 50%; top: 50%; width: min(100%, 777px); height: auto;
   transform: translate(-50%, -50%); pointer-events: none; color: var(--text);
 }
+/* the grid sits back behind the headline: fainter lines and diamonds (the gold light that runs
+   over them in about.js keeps its own strength) */
+.ab-hero__grid path[stroke]:not(.ab-gold) { stroke-opacity: .055; }
+.ab-hero__grid path[fill]:not([fill="none"]) { fill-opacity: .12; }
+.ab-hero__grid .ab-gold { stroke-opacity: .75; stroke-width: 1px; }
 .ab-hero__copy { position: relative; display: grid; gap: 24px; justify-items: center; }
 .ab-hero__title { font-family: var(--f-display); font-weight: 400; font-size: 30px; line-height: 1.2; letter-spacing: 0; }
 .ab-hero__sub { max-width: 34em; font-size: 16px; line-height: 1.45; color: var(--text); }

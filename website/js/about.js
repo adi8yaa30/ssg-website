@@ -110,6 +110,21 @@ function buildHero() {
       scrollTrigger: { trigger: '.ab-hero__big', start: 'top bottom', end: 'bottom top', scrub: true, invalidateOnRefresh: true },
     });
   }
+
+  // Once drawn, the grid stays alive: soft gold light runs along a few of its lines (down the
+  // verticals, across the horizontals) and the diamonds glint gold in turn. Only while on screen.
+  if (grid && lines.length) {
+    const live = gsap.timeline({ repeat: -1, paused: true });
+    const runs = [...gsap.utils.shuffle(verticals.slice()), ...gsap.utils.shuffle(horizontals.slice())];
+    gsap.utils.shuffle(runs).forEach((p, i) => {
+      live.add(trace(p, { duration: 2.8, length: 0.24, reverse: i % 3 === 2, ease: 'sine.inOut' }), i * 1.1);
+    });
+    gsap.utils.shuffle(diamonds.slice()).forEach((d, i) => {
+      live.to(d, { fill: GOLD, fillOpacity: 0.85, duration: 0.4, ease: 'power2.out' }, 0.5 + i * 0.75)
+        .to(d, { fill: TEXT, fillOpacity: 0.12, duration: 1.2, ease: 'power1.inOut' }, 0.9 + i * 0.75);
+    });
+    tl.eventCallback('onComplete', () => whileVisible($('.ab-hero'), live));
+  }
   return tl;
 }
 
