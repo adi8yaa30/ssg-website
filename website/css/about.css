@@ -7,7 +7,16 @@
    compositions at a fluid scale; phones (< 768) stack.
    ========================================================================== */
 
-.page-about body { background: var(--night) var(--about-gradient) no-repeat; background-size: 100% 100%; }
+/* One gradient for the whole page, top to bottom (body height, not the viewport); sections are
+   transparent over it. Past 75% it holds #2E3742. Only the Mission & Vision glow and the
+   footer paint their own backgrounds. */
+.page-about body {
+  min-height: 100vh;
+  background-color: #2E3742;
+  background-image: linear-gradient(180deg, #12171E 0%, #1E2630 50%, #2E3742 75%);
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
 .ab { position: relative; overflow-x: clip; --gut: 20px; }
 .ab > section { position: relative; z-index: 2; }
 
@@ -184,7 +193,8 @@
 /* the 1px chamfered outline: an outer shape in the line colour with the fill inset 1px over it */
 .ab-tag button::before, .ab-tag button::after { content: ""; position: absolute; inset: 0; z-index: -1; transition: background-color .35s var(--ease); }
 .ab-tag button::before { background: color-mix(in srgb, var(--text) 82%, transparent); }
-.ab-tag button::after { inset: 1px; background: var(--night); }
+/* the hollow inside the outline: the page colour behind the tags (the gradient is #2E3742 here) */
+.ab-tag button::after { inset: 1px; background: #2E3742; }
 .ab-tag--l button::before { clip-path: polygon(var(--chamfer-x) 0, 100% 0, 100% 100%, 0 100%, 0 var(--chamfer-y)); }
 .ab-tag--l button::after { clip-path: polygon(calc(var(--chamfer-x) - .4px) 0, 100% 0, 100% 100%, 0 100%, 0 calc(var(--chamfer-y) - .7px)); }
 .ab-tag--r button::before { clip-path: polygon(0 0, calc(100% - var(--chamfer-x)) 0, 100% var(--chamfer-y), 100% 100%, 0 100%); }
