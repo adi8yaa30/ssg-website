@@ -105,9 +105,11 @@ function buildHero() {
     .to(letters, { yPercent: 0, rotation: 0, duration: 1.3, stagger: 0.075, ease: 'expo.out' }, 0.75);
 
   if (desktopMotion) {
-    gsap.to('.ab-hero__big span', {
+    // the whole line (its mask included) lags behind the scroll, starting from rest at the top
+    // of the page, so nothing is clipped while the hero is on screen
+    gsap.to('.ab-hero__big', {
       y: () => window.innerHeight * 0.18, ease: 'none',
-      scrollTrigger: { trigger: '.ab-hero__big', start: 'top bottom', end: 'bottom top', scrub: true, invalidateOnRefresh: true },
+      scrollTrigger: { trigger: '.ab-hero', start: 'top top', end: 'bottom top', scrub: true, invalidateOnRefresh: true },
     });
   }
 
