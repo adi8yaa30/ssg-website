@@ -8,4 +8,10 @@
     <priority>1.0</priority>
     <image:image><image:loc>https://ssgofficial.com/assets/og-image.jpg</image:loc></image:image>
   </url>
+  <url>
+    <loc>https://ssgofficial.com/about.html</loc>
+    <lastmod>2026-12-08</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
 </urlset>

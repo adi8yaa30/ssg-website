@@ -42,7 +42,7 @@ Built on the `dark-theme` branch (not merged: `main` auto-deploys). Preview scre
 - [ ] **BIS / IS Standards and GeM Seller:** the client to confirm both certifications (marked in `about.html`).
 - [ ] **Director's title:** the Figma says "Director"; the brief says "Managing Director" (used).
 - [ ] **Guwahati dot** on the map is placed by eye (just north of Meghalaya); nudge `.ab-map__dot` in `css/about.css` if needed.
-- [ ] Remove `noindex` and add the page to `sitemap.xml` when it goes live.
+- [x] Live on 8 Dec 2026 (indexable, in `sitemap.xml`). Request indexing for `/about.html` in Google Search Console.
 
 ## Store intro (`store-intro` branch)
 

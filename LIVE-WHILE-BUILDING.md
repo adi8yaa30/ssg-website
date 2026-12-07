@@ -2,7 +2,9 @@
 
 **Domain:** https://ssgofficial.com (DNS at Hostinger). The misspelled ssgoffical.com is also owned and should redirect here.
 **Hosting:** GitHub Pages. The `website/` folder of `main` auto-deploys on every push (`.github/workflows/pages.yml`).
-**Status (24 Nov 2026):** the home page is live and finished. Every other page shows an "under construction" screen until its real version is ready.
+**Status (8 Dec 2026):** the home page and the About page are live. Every other page shows an "under construction" screen until its real version is ready.
+
+**To take the About page down again:** `git revert <the "Launch the About page" commit>` and push. That restores `noindex`, the `robots.txt` block and the sitemap. If it should also vanish from the nav, point the About links in `index.html` and `about.html` back to `coming-soon.html#about`.
 
 ---
 
@@ -12,12 +14,12 @@ The idea is that the public site is always in a finished state. What's live is e
 
 | What visitors see | File | Indexed by Google? |
 |---|---|---|
-| Home page (intro, products, mission, process, contact) | `website/index.html` | **Yes**. It's the only page in `sitemap.xml` |
-| "About Us / Careers / Terms / Privacy is under construction" | `website/coming-soon.html#about` (`#careers`, `#terms`, `#privacy`) | No (`noindex`) |
+| Home page (intro, products, mission, process, contact) | `website/index.html` | **Yes** (in `sitemap.xml`) |
+| About page | `website/about.html` | **Yes** (in `sitemap.xml`) |
+| "Careers / Terms / Privacy is under construction" | `website/coming-soon.html#careers` (`#terms`, `#privacy`) | No (`noindex`) |
 | Page not found | `website/404.html` | No |
-| About page (in progress, not linked from anywhere) | `website/about.html` | No (`noindex` + blocked in `robots.txt`) |
 
-All "About Us" links in the nav, the mobile menu, the process section and the footer point to `coming-soon.html#about`. Careers, Terms and Privacy point to their own `#…` versions. The page reads the `#` and shows the right name. Instagram, Facebook, LinkedIn and the brochure still show a "coming soon" toast, because we don't have those links or the PDF yet.
+All "About Us" links in the nav, the mobile menu, the process section and the footer point to `about.html`. Careers, Terms and Privacy point to their own `#…` versions. The page reads the `#` and shows the right name. Instagram, Facebook, LinkedIn and the brochure still show a "coming soon" toast, because we don't have those links or the PDF yet.
 
 ### Branches
 
@@ -126,7 +128,7 @@ Then in GitHub, go to repo **Settings → Pages → Custom domain**, enter `ssgo
 
 ## 7. Build order (suggested)
 
-1. **About Us**: mostly built on `about-page`. Next to launch once approved.
+1. **About Us**: live since 8 Dec 2026 (stats, LinkedIn URL and BIS/GeM still to confirm, see `website/TODO.md`).
 2. **Products**: one page per product line, each its own search target (e.g. "all-in-one solar street light Assam").
 3. **Divisions / Projects**: case studies with photos and locations (good for local SEO).
 4. **Careers, Terms, Privacy**: simple text pages. Privacy is needed before analytics or the quote form store data.
