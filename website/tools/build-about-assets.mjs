@@ -121,7 +121,7 @@ for (const [out, src] of Object.entries(singles)) {
 // ---- 03 · Director portrait: WebP + JPG fallback, ~900px wide
 {
   const src = path.join(SRC, '3. directors-message-section-assets/director-image.png');
-  const img = sharp(src).resize({ width: 900 }).flatten({ background: '#12171E' });
+  const img = sharp(src).resize({ width: 900, withoutEnlargement: true }).flatten({ background: '#12171E' });
   await img.clone().webp({ quality: 80 }).toFile(path.join(OUT, 'director.webp'));
   await img.clone().jpeg({ quality: 80, mozjpeg: true }).toFile(path.join(OUT, 'director.jpg'));
   const { width, height } = await sharp(path.join(OUT, 'director.webp')).metadata();
